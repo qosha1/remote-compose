@@ -1787,6 +1787,10 @@ or `git show <commit>:README.md` for a revision that predates the v2 rewrite.
 The v1 code itself lives in `remote_compose/services/` and is reached through
 `cli_commands/_legacy.py`.
 
+## Maintained by
+
+Built by [Gen AI Consulting](https://genaiconsulting.services/), which helps teams put AI agents and automation to work.
+
 ## License
 
 MIT — see [LICENSE](LICENSE) for terms.
