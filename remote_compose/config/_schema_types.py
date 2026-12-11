@@ -297,6 +297,13 @@ class ServiceV2:
     # an existing SM secret holding many keys; use the top-level ``secrets:``
     # block when rc should CREATE the secret from a file.
     env_from_secret: list[dict[str, Any]] = field(default_factory=list)
+    # Per-service filter on the keys of the top-level ``secrets:`` file bundle
+    # wired into THIS service. ``None`` (absent) = every key, as before.
+    # ``[]`` = none. Entries are exact key names or fnmatch globs (``DB_*``).
+    # ``secret_keys_except`` is applied after, to subtract names. Does not touch
+    # ``env_from_secret`` (those keys are already explicit per service).
+    secret_keys: Optional[list[str]] = None
+    secret_keys_except: list[str] = field(default_factory=list)
     # rc-7ga: when False, exclude this service from the DEFAULT `rc deploy`
     # build+force-roll set (terraform still manages it). For stateful single-
     # task services (postgres) that shouldn't churn on every app deploy —
@@ -460,6 +467,17 @@ class ServiceV2:
                 f"service {self.name!r}: iam_role must be a single name from the "
                 f"top-level iam_roles block, got {self.iam_role!r}"
             )
+        for fname in ("secret_keys", "secret_keys_except"):
+            val = getattr(self, fname)
+            if val is None and fname == "secret_keys":
+                continue
+            if not isinstance(val, list) or not all(
+                isinstance(k, str) and k for k in val
+            ):
+                raise ConfigError(
+                    f"service {self.name!r}: {fname} must be a list of "
+                    f"non-empty key names or globs, got {val!r}"
+                )
         for entry in self.env_from_secret:
             if (
                 not isinstance(entry, dict)

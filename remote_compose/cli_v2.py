@@ -915,6 +915,10 @@ def build_deploy_context(
                 ],
                 env_file_secret_names=list(per_service_secret_names.get(name, [])),
                 env_from_secret=list(svc.env_from_secret or []),
+                secret_keys=(
+                    list(svc.secret_keys) if svc.secret_keys is not None else None
+                ),
+                secret_keys_except=list(svc.secret_keys_except or []),
                 auto_roll=getattr(svc, "auto_roll", True),
                 stateful=getattr(svc, "stateful", False),
                 deployment=getattr(svc, "deployment", None),
