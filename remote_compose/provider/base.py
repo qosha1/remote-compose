@@ -133,6 +133,12 @@ class ServiceSpec:
     # hand. Keys are explicit (emit is offline/deterministic; rc does not call
     # AWS to introspect the secret's shape).
     env_from_secret: list[dict[str, Any]] = field(default_factory=list)
+    # Per-service key filter on the top-level ``secrets:`` file bundle. None =
+    # every key (default); a list = only keys matching an entry (exact name or
+    # fnmatch glob); ``secret_keys_except`` then removes matches. Applied to the
+    # file/aws_sm bundle entries only, never to ``env_from_secret``.
+    secret_keys: list[str] | None = None
+    secret_keys_except: list[str] = field(default_factory=list)
     # rc-7ga: when False, exclude this service from the DEFAULT `rc deploy`
     # build+force-roll set (terraform still manages it). Use for stateful
     # single-task services (postgres) that shouldn't churn on every app deploy

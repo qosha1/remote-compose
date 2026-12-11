@@ -178,6 +178,12 @@ def _parse_service(name: str, raw: dict[str, Any]) -> ServiceV2:
             env_from_secret=(
                 list(raw["env_from_secret"]) if "env_from_secret" in raw else []
             ),
+            secret_keys=(
+                raw["secret_keys"] if raw.get("secret_keys") is not None else None
+            ),
+            secret_keys_except=(
+                raw["secret_keys_except"] if "secret_keys_except" in raw else []
+            ),
             auto_roll=raw["auto_roll"] if "auto_roll" in raw else True,
             stateful=raw["stateful"] if "stateful" in raw else False,
             # rc-6akx: raw passthrough. The provider validates it (the rules

@@ -16,6 +16,7 @@ Feature work deferred to dedicated follow-ups:
 from __future__ import annotations
 
 import hashlib
+from fnmatch import fnmatchcase
 import math
 import os
 import re
@@ -3012,6 +3013,19 @@ class ECSProvider(Provider):
                 filtered.append(s)
             if override_keys:
                 filtered = [s for s in filtered if s["env_name"] not in override_keys]
+            # Per-service key allowlist / denylist on the bundle (fnmatch).
+            allow = getattr(spec, "secret_keys", None)
+            deny = getattr(spec, "secret_keys_except", None) or []
+            if allow is not None:
+                filtered = [
+                    s for s in filtered
+                    if any(fnmatchcase(s["env_name"], p) for p in allow)
+                ]
+            if deny:
+                filtered = [
+                    s for s in filtered
+                    if not any(fnmatchcase(s["env_name"], p) for p in deny)
+                ]
             # rc-7yo: append this service's env_from_secret keys (per-service,
             # not broadcast). Plaintext env wins on collision; skip keys already
             # wired (ECS rejects duplicate secret names).

@@ -543,6 +543,12 @@ services:
     env_from_secret:
       - arn: arn:aws:secretsmanager:us-east-2:123:secret:myapp/prod-env-django-AbC
         keys: [DATABASE_URL, REDIS_URL, DJANGO_SECRET_KEY]
+    # Narrow the top-level `secrets:` file bundle for THIS service. Absent = every
+    # key (default). A list = only keys matching an entry (exact name or fnmatch
+    # glob such as `DB_*`); [] = none. `secret_keys_except` then subtracts names.
+    # Per-container even inside a task group. Does not affect env_from_secret.
+    secret_keys: [DJANGO_*, POSTGRES_*]
+    secret_keys_except: [DJANGO_DEBUG]
 
   celeryworker:
     type: worker
