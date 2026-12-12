@@ -151,3 +151,14 @@ class TestTaskRoleTags:
         iam = _emit(tmp_path, None)
         role = iam[iam.index('resource "aws_iam_role" "task" {') :]
         assert "tags = {" not in role
+
+
+class TestPermissionsBoundary:
+    BOUNDARY = "arn:aws:iam::123456789012:policy/tenant-boundary"
+
+    def test_boundary_on_every_task_role(self, tmp_path):
+        tf = _emit(tmp_path, {"permissions_boundary": self.BOUNDARY})
+        assert tf.count(f'permissions_boundary = "{self.BOUNDARY}"') == 2
+
+    def test_no_boundary_by_default(self, tmp_path):
+        assert "permissions_boundary" not in _emit(tmp_path, None)
