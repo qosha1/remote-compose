@@ -1,5 +1,8 @@
 resource "aws_iam_role" "task_execution" {
   name = "${var.project}-task-exec"
+{%- if permissions_boundary %}
+  permissions_boundary = "{{ permissions_boundary }}"
+{%- endif %}
   assume_role_policy = jsonencode({
     Version = "2012-10-17"
     Statement = [{
@@ -17,6 +20,9 @@ resource "aws_iam_role_policy_attachment" "task_execution" {
 
 resource "aws_iam_role" "task" {
   name = "${var.project}-task"
+{%- if permissions_boundary %}
+  permissions_boundary = "{{ permissions_boundary }}"
+{%- endif %}
   assume_role_policy = jsonencode({
     Version = "2012-10-17"
     Statement = [{
@@ -103,6 +109,9 @@ EOT
 
 resource "aws_iam_role" "{{ role.tf_name }}" {
   {{ "name".ljust(rw) }} = "${var.project}-{{ role.name }}"
+{%- if permissions_boundary %}
+  permissions_boundary = "{{ permissions_boundary }}"
+{%- endif %}
 {%- if role.description %}
   {{ "description".ljust(rw) }} = "{{ role.description }}"
 {%- endif %}
