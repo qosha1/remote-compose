@@ -13,6 +13,9 @@ data "aws_ssm_parameter" "ecs_ami" {
 
 resource "aws_iam_role" "ec2_instance" {
   name = "${var.project}-ec2-instance"
+{%- if permissions_boundary %}
+  permissions_boundary = "{{ permissions_boundary }}"
+{%- endif %}
   assume_role_policy = jsonencode({
     Version = "2012-10-17"
     Statement = [{

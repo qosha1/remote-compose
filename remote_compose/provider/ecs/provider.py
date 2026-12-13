@@ -1884,6 +1884,9 @@ class ECSProvider(Provider):
         # copilot-application/environment). IAM role tags surface as
         # aws:PrincipalTag, which is what those conditions check.
         task_role_tags = dict(iam_cfg.get("role_tags") or {})
+        # Permissions boundary stamped on every IAM role this stack creates, for
+        # deployers that may only create roles carrying it.
+        permissions_boundary = iam_cfg.get("permissions_boundary") or None
         # Render the inline policy doc in Python (JSON heredoc in the template)
         # so optional IAM Conditions serialize correctly — an HCL jsonencode
         # block can't take a JSON-shaped condition map.
@@ -3131,6 +3134,7 @@ class ECSProvider(Provider):
             "task_iam_statements": task_iam_statements,
             "task_iam_policy_json": task_iam_policy_json,
             "task_role_tags": task_role_tags,
+            "permissions_boundary": permissions_boundary,
             # Declared network (rc.yml `network:` / `repositories:`). Empty
             # plan => network_declared.tf / repositories.tf render to nothing
             # and outputs.tf emits only its historical entries.
