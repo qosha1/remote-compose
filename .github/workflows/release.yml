@@ -129,6 +129,8 @@ jobs:
     if: startsWith(github.ref, 'refs/tags/v')
     steps:
       - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
 
       - uses: actions/download-artifact@v8
         with:
@@ -148,12 +150,20 @@ jobs:
             echo "::warning::No release notes at $notes_file — body will auto-generate"
           fi
 
+      # No hand-written release-notes/vX.md: list the real commits since the
+      # previous tag (shared action) instead of a bare compare link.
+      - name: Build release notes from commits
+        id: gen
+        if: steps.notes.outputs.notes_path == ''
+        uses: qosha1/release-notes@v1
+        with:
+          tag: v${{ steps.notes.outputs.version }}
+
       - name: Create GitHub Release
         uses: softprops/action-gh-release@v2
         with:
           files: dist/*
-          body_path: ${{ steps.notes.outputs.notes_path }}
-          generate_release_notes: ${{ steps.notes.outputs.notes_path == '' }}
+          body_path: ${{ steps.notes.outputs.notes_path || steps.gen.outputs.notes-path }}
           draft: false
           prerelease: false
 
