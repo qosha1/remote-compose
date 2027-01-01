@@ -1797,6 +1797,8 @@ The v1 code itself lives in `remote_compose/services/` and is reached through
 
 Built by [Gen AI Consulting](https://genaiconsulting.services/), which helps teams put AI agents and automation to work.
 
+Also from the same maker: [Crochet Companion, a crochet pattern maker](https://crochets.site).
+
 ## License
 
 MIT — see [LICENSE](LICENSE) for terms.
